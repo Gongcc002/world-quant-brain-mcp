@@ -2,11 +2,17 @@
 
 WorldQuant BRAIN 平台的 MCP（Model Context Protocol）服务端，通过 Streamable HTTP 暴露工具，可在 Claude Code、Codex 等支持 MCP 的客户端中直接调用。
 
+此版本集成 wqbagent 的 Cursor 配置生成器和本机诊断工具。代码来源见 [上游与许可](#上游与许可)。
+
 - 默认监听：`http://localhost:8876/mcp`（Docker 默认对外映射为 `8876`）
 - 传输协议：Streamable HTTP
 - 依赖服务：Redis（用于缓存与并发锁）
 
 ---
+
+## 上游与许可
+
+MCP 服务端沿用 [lavender1203/world-quant-brain-mcp](https://github.com/lavender1203/world-quant-brain-mcp)，其上游为 [JoshuaAnthony6/world-quant-brain-mcp](https://github.com/JoshuaAnthony6/world-quant-brain-mcp)。wqbagent 的诊断脚本和配套说明位于 `tools/wqbagent/`，采用该目录中的 [MIT 许可证](tools/wqbagent/LICENSE)。
 
 ## 目录
 
@@ -16,6 +22,7 @@ WorldQuant BRAIN 平台的 MCP（Model Context Protocol）服务端，通过 Str
 - [四、在 Claude Code 中配置使用](#四在-claude-code-中配置使用)
 - [五、在 Codex 中配置使用](#五在-codex-中配置使用)
 - [六、生产部署（可选）](#六生产部署可选)
+- [Cursor 配置和诊断 / English guide](tools/wqbagent/README.md)
 
 ---
 
@@ -29,7 +36,7 @@ Docker 方式会一并启动 MCP 服务和 Redis，无需在宿主机安装 Pyth
 - 克隆本仓库：
 
 ```bash
-git clone https://github.com/lavender1203/world-quant-brain-mcp.git 
+git clone https://github.com/Gongcc002/world-quant-brain-mcp.git
 cd world-quant-brain-mcp
 ```
 
@@ -72,6 +79,17 @@ docker compose restart mcp
 ```
 
 > Windows 用户在 PowerShell / WSL2 终端中执行相同命令即可。建议使用 WSL2 后端的 Docker Desktop。
+
+### Cursor 接入
+
+用 Python 3.9 或更新版本，在仓库根目录运行以下命令。
+
+```bash
+python3 tools/wqbagent/wqbagent.py doctor
+python3 tools/wqbagent/wqbagent.py cursor-config
+```
+
+把生成的 `wqb-mcp` 条目合并到当前 Cursor 项目的 `.cursor/mcp.json`。需要验证 BRAIN 会话时，为 `doctor` 加 `--operators`。完整的中英文说明见 [Cursor 配置和诊断](tools/wqbagent/README.md)。
 
 ---
 

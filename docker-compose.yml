@@ -1,28 +1,26 @@
+name: wqbagent-brain
+
 services:
   mcp:
     build:
       context: .
       dockerfile: Dockerfile
       args:
-        APT_MIRROR: mirrors.tuna.tsinghua.edu.cn
-        PIP_INDEX_URL: https://pypi.tuna.tsinghua.edu.cn/simple
-    container_name: mcp
+        APT_MIRROR: deb.debian.org
+        PIP_INDEX_URL: https://pypi.org/simple
+        PLAYWRIGHT_DOWNLOAD_HOST: ""
     restart: unless-stopped
     shm_size: '4gb'
     volumes:
       - ./:/app:rw
       - mcp_config:/app/config:rw
     ports:
-      - "8876:8000"
+      - "127.0.0.1:8876:8000"
     environment:
       - PYTHONUNBUFFERED=1
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - MCP_CONFIG_FILE=/app/config/user_config.json
-    dns:
-      - 10.255.255.254
-      - 223.5.5.5
-      - 119.29.29.29
     depends_on:
       - redis
     healthcheck:
@@ -37,7 +35,6 @@ services:
     # Redis 8 首次启动会把旧的单文件 appendonly.aof 自动迁移进 appendonlydir/，
     # 这是单向的：退回 redis:6 前必须先从备份恢复，否则 appendonly yes 会以空库启动。
     image: redis:8-alpine
-    container_name: mcp-redis
     restart: unless-stopped
     # Redis is now only the HOT tier: immutable platform data (datafields,
     # datasets, operators, alpha records and PnL) lives in the permanent on-disk
@@ -51,7 +48,7 @@ services:
     volumes:
       - redis_data:/data
     ports:
-      - 6479:6379
+      - "127.0.0.1:6479:6379"
 
 volumes:
   redis_data:

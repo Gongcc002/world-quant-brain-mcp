@@ -136,7 +136,11 @@ celerybeat.pid
 
 # Environments
 .env
+.env.*
+!.env.example
 .envrc
+.brain_credentials
+.brain_session*.pkl
 .venv
 env/
 venv/

@@ -39,9 +39,10 @@ COPY requirements.txt constraints.txt /app/
 # 否则同一份 requirements 在不同时间重建会装出不同版本。
 # playwright install 装的是与已安装 playwright 版本严格配套的 chromium，
 # 因此 driver 与浏览器不可能错配；--with-deps 顺带补齐所需系统库。
-RUN pip install -r /app/requirements.txt -c /app/constraints.txt \
- && playwright install --with-deps chromium \
+RUN pip install -r /app/requirements.txt -c /app/constraints.txt
+RUN playwright install-deps chromium \
  && rm -rf /var/lib/apt/lists/*
+RUN playwright install chromium
 
 COPY . /app
 

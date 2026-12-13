@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+!.env.example
+.envrc
+config/user_config.json
+cache/
+**/__pycache__/
+**/.brain_credentials
+**/.brain_session*.pkl
